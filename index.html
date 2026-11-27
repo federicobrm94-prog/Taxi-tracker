@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Taxi Tracker FCO</title>
+<style>
+:root{--bg:#050505;--card:#101112;--card2:#17181a;--line:#2b2d30;--text:#f5f5f5;--muted:#9b9da1;--yellow:#ffd21a;--green:#25d366;--red:#ef4444}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding-bottom:env(safe-area-inset-bottom)}button,input,select{font:inherit}
+.app{max-width:650px;margin:auto;padding:12px 12px 92px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 14px}.brand{display:flex;align-items:center;gap:10px}.taxiIcon{font-size:31px}.title{font-size:22px;font-weight:800}.subtitle{font-size:12px;color:var(--muted)}
+.gear{border:0;background:var(--card2);color:white;border-radius:12px;width:42px;height:42px;font-size:20px}
+.card{background:linear-gradient(145deg,#111315,#0b0c0d);border:1px solid #202225;border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 8px 24px #0008}
+.shiftTop{display:flex;justify-content:space-between;align-items:center}.status{font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-left:5px}
+.bigtime{text-align:center;font-size:34px;font-weight:800;margin:13px 0 2px;font-variant-numeric:tabular-nums}.center{text-align:center}
+.row{display:flex;gap:8px}.row>*{flex:1}
+button{border:1px solid var(--line);border-radius:13px;padding:12px 10px;background:var(--card2);color:var(--text);font-weight:750}
+button.yellow,.yellow{background:var(--yellow);color:#111;border-color:var(--yellow)}button.red{background:#8f2020;border-color:#b72a2a;color:white}
+button:active{transform:scale(.98)}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#111315;border:1px solid #202225;border-radius:15px;padding:12px}.label{font-size:12px;color:var(--muted)}.value{font-size:20px;font-weight:800;margin-top:4px}
+.sectionTitle{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:17px;margin-bottom:10px}
+.smallBtn{width:auto;padding:8px 11px;font-size:12px}.muted{color:var(--muted);font-size:13px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{padding:18px 8px;font-size:15px}.quick span{display:block;font-size:24px;margin-bottom:5px}
+input,select{width:100%;background:#0d0f10;color:white;border:1px solid #34363a;padding:13px;border-radius:13px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
+.amountRow{display:flex;gap:7px;margin-top:8px}.amountRow button{padding:9px 5px;font-size:13px}
+.pay{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.pay button{font-size:12px;padding:11px 4px}.pay button.active{background:var(--yellow);color:#111;border-color:var(--yellow)}
+.plane{border:1px solid #25272a;background:#0d0f10;border-radius:13px;padding:12px;margin:7px 0}.planeHead{display:flex;justify-content:space-between}.green{color:var(--green)}.yellowText{color:var(--yellow)}
+.trip{padding:11px 0;border-bottom:1px solid #222}.trip:last-child{border-bottom:0}
+.nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(650px,100%);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#08090aee;backdrop-filter:blur(15px);border-top:1px solid #202225;display:grid;grid-template-columns:repeat(5,1fr);z-index:5}.nav button{border:0;background:transparent;padding:7px 2px;font-size:11px;color:#8f9297}.nav button.active{color:var(--yellow)}.navIcon{font-size:20px;display:block;margin-bottom:2px}
+.notice{padding:9px 11px;border-radius:12px;background:#17181a;color:var(--muted);font-size:12px}
+.flightTabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+.flightTab{border:1px solid #2b2d30;background:#17181a;color:#f5f5f5;border-radius:10px;padding:10px;font-weight:800}
+.flightTab.active{background:#ffd21a;color:#050505;border-color:#ffd21a}
+.flightLinks{margin-top:10px}
+.yellowBtn{display:block;text-align:center;background:#ffd21a;color:#050505;text-decoration:none;font-weight:800;padding:12px;border-radius:12px}
+
+[data-page]{transition:opacity .15s ease}
+.page-hidden{display:none!important}
+.altroCard{margin-bottom:18px}
+.totalTurno{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.totalTurno .stat{min-width:0}.historyDay{margin-bottom:14px}.historyDayHead{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid #2b2d30}.historyDayHead span{font-size:12px;color:#9b9da1}</style>
+</head>
+<body>
+<div class="app">
+<header class="header"><div class="brand"><div class="taxiIcon">🚕</div><div><div class="title">TAXI TRACKER FCO</div><div class="subtitle">Roma · Fiumicino</div></div></div><button class="gear">⚙️</button></header>
+
+<section class="card" data-page="home">
+<div class="shiftTop"><b>🚕 Turno</b><div id="status" class="status">Non attivo</div></div>
+<div id="bigTime" class="bigtime">00:00:00</div><div id="startText" class="center muted">Pronto per iniziare</div>
+<div class="row" style="margin-top:12px"><button id="pause" class="hidden">⏸ Pausa</button><button id="shift" class="yellow">▶ Inizia turno</button></div>
+</section>
+
+<section class="card" data-page="home">
+<div class="sectionTitle"><span>🚗 Chilometri turno</span><span id="kmDone" class="yellowText">0 km</span></div>
+<div class="row">
+  <div><label>Km iniziali</label><input id="kmStart" type="number" inputmode="numeric" min="0" step="1" placeholder="es. 125000"></div>
+  <div><label>Km finali</label><input id="kmEnd" type="number" inputmode="numeric" min="0" step="1" placeholder="A fine turno"></div>
+</div>
+<div class="muted" style="margin-top:8px">I km del turno vengono calcolati automaticamente come km finali − km iniziali.</div>
+</section>
+
+<section class="grid" data-page="home stats">
+<div class="stat"><div class="label">🚕 Corse</div><div id="rides" class="value">0</div></div>
+<div class="stat"><div class="label">💰 Incasso totale</div><div id="income" class="value">€0,00</div></div>
+<div class="stat"><div class="label">⏱ Ore lavorate</div><div id="hours" class="value">0:00</div></div>
+<div class="stat"><div class="label">💶 Media oraria (incasso ÷ ore)</div><div id="hourly" class="value">€0,00</div></div>
+<div class="stat"><div class="label">💶 Media/corsa</div><div id="avg" class="value">€0,00</div></div>
+<div class="stat"><div class="label">⏱ Durata media</div><div id="avgDur" class="value">0:00</div></div>
+</section>
+
+<section class="card" data-page="corse">
+<div class="sectionTitle"><span>🚕 NUOVA CORSA</span><span id="rideTimer" class="muted">00:00</span></div>
+<div class="quick">
+<button id="take"><span>🚩</span>Corsa presa</button>
+<button id="client"><span>👥</span>Cliente a bordo</button>
+<button id="finish" class="yellow"><span>🏁</span>Fine corsa</button>
+<button id="openAmount"><span>€</span>Incasso</button>
+</div>
+</section>
+
+<section id="rideBox" data-page="corse" class="card hidden">
+<div class="sectionTitle">💶 Incasso corsa</div>
+<label>Importo €</label><input id="amount" type="number" inputmode="decimal" placeholder="0,00" step=".01">
+<div class="amountRow"><button data-a="10">10</button><button data-a="15">15</button><button data-a="20">20</button><button data-a="25">25</button><button data-a="30">30</button></div>
+<label style="margin-top:12px">Metodo di pagamento</label>
+<div class="pay" id="pay">
+<button data-p="Contanti" class="active">💵<br>Contanti</button>
+<button data-p="POS">💳<br>POS</button>
+<button data-p="AppItTaxi">🚕<br>AppItTaxi</button>
+<button data-p="UBER">📱<br>UBER</button>
+<button data-p="Freenow">📲<br>Freenow</button>
+<button data-p="Buoni">🎟<br>Buoni</button>
+</div>
+<div id="selectedPayment" class="notice" style="margin-top:8px">Pagamento selezionato: Contanti</div>
+<button id="saveRide" class="yellow" style="width:100%;margin-top:12px">Salva incasso e corsa</button>
+<button id="cancel" style="width:100%;margin-top:7px">Annulla</button>
+</section>
+
+<section class="card" data-page="fiumicino">
+<div class="sectionTitle">
+  <span>✈️ Arrivi Fiumicino</span>
+  <button id="refresh" class="smallBtn">↻ Aggiorna</button>
+</div>
+<div class="flightTabs">
+  <button class="flightTab active" data-flight="arrivi">🟡 Arrivi</button>
+  <button class="flightTab" data-flight="adesso">🔴 Adesso</button>
+</div>
+<div id="flights"><div class="notice">Dati aggiornati direttamente dalla fonte gratuita.</div></div>
+<div class="flightLinks">
+  <a class="yellowBtn" id="flightLink" href="https://www.fiumicino.it/arrivi" target="_blank" rel="noopener">✈️ Apri arrivi aggiornati</a>
+</div>
+</section>
+
+<section class="card" data-page="statistiche">
+<div class="sectionTitle">📊 Totale turno</div>
+<div class="totalTurno">
+  <div class="stat"><div class="label">💰 Incasso</div><div id="shiftIncome" class="value">€0,00</div></div>
+  <div class="stat"><div class="label">🚕 Corse</div><div id="shiftRides" class="value">0</div></div>
+  <div class="stat"><div class="label">🚗 Km</div><div id="shiftKm" class="value">0</div></div>
+</div>
+<div class="notice" id="shiftStatsNotice">Premi “Nuovo turno” per iniziare un nuovo conteggio.</div>
+</section>
+<section class="card" data-page="statistiche"><div class="sectionTitle">💶 Incassi per metodo</div><div id="methods"></div></section>
+<section class="card" data-page="corse"><div class="sectionTitle">🧾 Corse di oggi</div><div id="list" class="muted">Nessuna corsa.</div></section>
+<section class="card altroCard page-hidden" data-page="altro" id="altroPage">
+  <div class="sectionTitle">⚙️ Altro</div>
+  <div class="notice">
+    <b>Taxi Tracker FCO</b><br>
+    Gestisci turno, corse, incassi, chilometri e statistiche dai menu qui sotto.
+  </div>
+</section>
+</div>
+
+<nav class="nav">
+<button type="button" class="active" data-nav="home" onclick="showPage('home')"><span class="navIcon">⌂</span>Home</button>
+<button type="button" data-nav="corse" onclick="showPage('corse')"><span class="navIcon">🚕</span>Corse</button>
+<button type="button" data-nav="fiumicino" onclick="showPage('fiumicino')"><span class="navIcon">✈️</span>Fiumicino</button>
+<button type="button" data-nav="statistiche" onclick="showPage('statistiche')"><span class="navIcon">▥</span>Statistiche</button>
+<button type="button" data-nav="altro" onclick="showPage('altro')"><span class="navIcon">•••</span>Altro</button>
+</nav>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id),KEY="taxi_tracker_fco_v16";
+let raw=localStorage.getItem(KEY), old=null;
+if(!raw){
+  for(const k of ["taxi_tracker_fco_v6","taxi_tracker_fco_v5","taxi_tracker_fco_v4"]){
+    const v=localStorage.getItem(k);
+    if(v){try{old=JSON.parse(v);break}catch(e){}}
+  }
+}
+let s=raw?JSON.parse(raw):old||{shift:null,shifts:[],rides:[]},ride=null,selectedPay="Contanti";
+if(!Array.isArray(s.rides))s.rides=[];
+if(!Array.isArray(s.shifts))s.shifts=[];
+// Mantiene il turno corrente anche dopo la chiusura e riapertura dell'app.
+// Il turno viene archiviato nello storico solo quando l'utente preme "Fine turno".
+s.rides=s.rides.map(x=>({...x,payment:x.payment==="Uber"?"UBER":x.payment}));
+const euro=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n||0);
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));let h=Math.floor(s/3600),m=Math.floor(s%3600/60),q=s%60;return h?`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(q).padStart(2,"0")}`:`${String(m).padStart(2,"0")}:${String(q).padStart(2,"0")}`};
+const dayKey=d=>new Date(d).toLocaleDateString("it-IT");
+const today=()=>s.rides.filter(x=>dayKey(x.end)===dayKey(Date.now()));
+const todayShifts=()=>s.shifts.filter(x=>dayKey(x.start)===dayKey(Date.now()));
+function work(){
+  let total=todayShifts().reduce((a,x)=>{
+    const end=x.end||Date.now();
+    return a+Math.max(0,(end-x.start)/1000-(x.pausedSec||0));
+  },0);
+  if(s.shift){
+    const end=s.shift.active?Date.now():s.shift.end;
+    total+=Math.max(0,(end-s.shift.start)/1000-(s.shift.pausedSec||0)-(s.shift.paused&&s.shift.pauseAt?(Date.now()-s.shift.pauseAt)/1000:0));
+  }
+  return Math.max(0,total);
+}
+function shiftWork(){
+  if(!s.shift) return 0;
+  const end=s.shift.active?Date.now():s.shift.end;
+  let sec=Math.max(0,(end-s.shift.start)/1000-(s.shift.pausedSec||0));
+  if(s.shift.active && s.shift.paused && s.shift.pauseAt) sec-=Math.max(0,(Date.now()-s.shift.pauseAt)/1000);
+  return Math.max(0,sec);
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(s))}
+function kmValue(id){const n=parseFloat($(id).value);return Number.isFinite(n)?n:null}
+function render(){
+  if(s.shift && !s.shift.id) s.shift.id=Date.now();
+  let rs=s.shift?s.rides.filter(x=>x.shiftId===s.shift.id):[];
+  let inc=rs.reduce((a,x)=>a+x.amount,0),w=shiftWork();
+  $("income").textContent=euro(inc);
+  $("rides").textContent=rs.length;
+  $("hours").textContent=fmt(w);
+  $("hourly").textContent=euro(w>0?inc/(w/3600):0);
+  $("avg").textContent=euro(rs.length?inc/rs.length:0);
+  $("avgDur").textContent=fmt(rs.length?rs.reduce((a,x)=>a+x.duration,0)/rs.length:0);
+  $("bigTime").textContent=fmt(w);
+  $("shiftIncome").textContent=euro(inc);
+  $("shiftRides").textContent=rs.length;
+  const km=s.shift && Number.isFinite(Number(s.shift.kmStart)) && Number.isFinite(Number(s.shift.kmEnd)) && Number(s.shift.kmEnd)>=Number(s.shift.kmStart)
+    ? (Number(s.shift.kmEnd)-Number(s.shift.kmStart)).toFixed(1) : "0";
+  $("shiftKm").textContent=km;
+  $("shiftStatsNotice").textContent=s.shift
+    ?"Totali del turno corrente. Alla fine turno vengono azzerati per il prossimo turno."
+    :"Nessun turno attivo: premi “Nuovo turno” per ripartire da 0.";
+
+  $("shift").textContent=s.shift?.active?(s.shift.paused?"▶ Riprendi":"■ Fine turno"):"▶ Nuovo turno";
+  $("shift").className=s.shift?.active?"red":"yellow";
+  $("pause").classList.toggle("hidden",!s.shift?.active);
+  $("pause").textContent=s.shift?.paused?"▶ Riprendi":"⏸ Pausa";
+  $("status").innerHTML=s.shift?.active?(s.shift.paused?"Pausa":"In corso")+" <span class='dot'></span>":"Non attivo";
+  $("startText").textContent=s.shift?.active
+    ?"Iniziato alle "+new Date(s.shift.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})
+    :(todayShifts().length?"Pronto per un nuovo turno":"Pronto per iniziare");
+
+  if(s.shift){
+    // KM fields are intentionally not rewritten here.
+    // This prevents Safari from clearing partially typed odometer values.
+    const ks=Number(s.shift.kmStart),ke=Number(s.shift.kmEnd);
+    $("kmDone").textContent=(Number.isFinite(ks)&&Number.isFinite(ke)&&ke>=ks)?((ke-ks).toFixed(1).replace(".",",")+" km"):"0 km";
+  }else{
+    $("kmStart").value="";
+    $("kmEnd").value="";
+    $("kmDone").textContent="0 km";
+  }
+
+  let m={Contanti:0,POS:0,AppItTaxi:0,UBER:0,Freenow:0,Buoni:0};
+  rs.forEach(x=>m[x.payment]=(m[x.payment]||0)+x.amount);
+  $("methods").innerHTML=Object.entries(m).map(([k,v])=>`<div style="display:flex;justify-content:space-between;padding:7px 0"><span>${k}</span><b>${euro(v)}</b></div>`).join("");
+  const history=s.rides.slice().sort((a,b)=>b.end-a.end);
+const groups={};
+history.forEach(x=>{
+  const d=new Date(x.end);
+  const key=d.toLocaleDateString("it-IT");
+  (groups[key] ||= []).push(x);
+});
+$("list").innerHTML=history.length
+  ?Object.entries(groups).map(([date,items])=>{
+      const total=items.reduce((a,x)=>a+x.amount,0);
+      return `<div class="historyDay">
+        <div class="historyDayHead"><b>📅 ${date}</b><span>${items.length} corse · ${euro(total)}</span></div>
+        ${items.map(x=>`<div class="trip"><b>${euro(x.amount)}</b> · ${x.payment}<br><span class="muted">${new Date(x.end).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})} · ${fmt(x.duration)}</span></div>`).join("")}
+      </div>`;
+    }).join("")
+  :"Nessuna corsa.";
+}
+
+$("shift").onclick=()=>{
+  if(s.shift?.active){
+    const ke=kmValue("kmEnd");
+    if(s.shift.kmStart!==null&&s.shift.kmStart!==undefined&&ke===null){
+      alert("Inserisci i km finali prima di terminare il turno.");$("kmEnd").focus();return;
+    }
+    if(ke!==null&&s.shift.kmStart!==null&&s.shift.kmStart!==undefined&&ke<s.shift.kmStart){
+      alert("I km finali non possono essere inferiori ai km iniziali.");return;
+    }
+    if(s.shift.paused){
+      s.shift.pausedSec+=(Date.now()-s.shift.pauseAt)/1000;
+      s.shift.paused=false;s.shift.pauseAt=null;
+    }
+    s.shift.kmEnd=ke;
+    s.shift.active=false;s.shift.end=Date.now();
+    s.shifts.push({...s.shift});
+    s.shift=null;
+  }else{
+    const ks=kmValue("kmStart");
+    s.shift={id:Date.now(),active:true,start:Date.now(),end:null,paused:false,pauseAt:null,pausedSec:0,kmStart:ks,kmEnd:null};
+    $("kmStart").value=ks===null?"":String(ks);
+    $("kmEnd").value="";
+  }
+  save();render();
+};
+
+$("kmStart").addEventListener("blur",()=>{
+  if(s.shift?.active){
+    const raw=$("kmStart").value.trim().replace(",",".");
+    if(raw!==""){
+      const v=Number(raw);
+      if(Number.isFinite(v)&&v>=0)s.shift.kmStart=v;
+    }
+    save();
+  }
+});
+$("kmEnd").addEventListener("blur",()=>{
+  if(s.shift?.active){
+    const raw=$("kmEnd").value.trim().replace(",",".");
+    if(raw!==""){
+      const v=Number(raw);
+      if(Number.isFinite(v)&&v>=0)s.shift.kmEnd=v;
+    }
+    save();
+  }
+});
+$("pause").onclick=()=>{
+  if(!s.shift?.active)return;
+  if(s.shift.paused){
+    s.shift.pausedSec+=(Date.now()-s.shift.pauseAt)/1000;
+    s.shift.paused=false;s.shift.pauseAt=null;
+  }else{
+    s.shift.paused=true;s.shift.pauseAt=Date.now();
+  }
+  save();render();
+};
+
+$("take").onclick=()=>{
+  if(!s.shift?.active||s.shift.paused){alert(s.shift?.paused?"Il turno è in pausa.":"Prima inizia il turno.");return}
+  if(!ride)ride={start:Date.now()};
+  $("rideBox").classList.remove("hidden");$("rideTimer").textContent="00:00";$("take").classList.add("yellow");
+};
+$("client").onclick=()=>{if(!ride){alert("Prima premi Corsa presa.");return}ride.client=true;$("client").classList.add("yellow")};
+$("finish").onclick=()=>{if(!ride){alert("Prima premi Corsa presa.");return}$("rideBox").classList.remove("hidden");$("amount").focus()};
+$("openAmount").onclick=()=>{if(!ride){alert("Prima premi Corsa presa.");return}$("rideBox").classList.remove("hidden");$("amount").focus()};
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{$("amount").value=b.dataset.a});
+document.querySelectorAll("#pay button").forEach(b=>b.onclick=()=>{
+  selectedPay=b.dataset.p;
+  document.querySelectorAll("#pay button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  $("selectedPayment").textContent="Pagamento selezionato: "+selectedPay;
+});
+$("saveRide").onclick=()=>{
+  if(!ride)return;
+  let end=Date.now(),a=parseFloat($("amount").value)||0;
+  s.rides.push({shiftId:s.shift?.id,start:ride.start,end,duration:(end-ride.start)/1000,amount:a,payment:selectedPay});
+  ride=null;$("rideBox").classList.add("hidden");$("rideTimer").textContent="00:00";$("amount").value="";
+  $("take").classList.remove("yellow");$("client").classList.remove("yellow");save();render();
+};
+$("cancel").onclick=()=>{ride=null;$("rideBox").classList.add("hidden");$("rideTimer").textContent="00:00"};
+function showFlights(kind){
+  const live=kind==="adesso";
+  $("flights").innerHTML=live
+    ? '<div class="notice"><b>🔴 Aerei in arrivo adesso</b><br>Dati live dalla fonte gratuita Fiumicino.it.</div>'
+    : '<div class="notice"><b>🟡 Arrivi Fiumicino</b><br>Tabellone aggiornato con volo, provenienza, orario, terminal e stato.</div>';
+  $("flightLink").href=live?"https://www.fiumicino.it/adesso":"https://www.fiumicino.it/arrivi";
+  $("flightLink").textContent=live?"📡 Apri aerei in arrivo adesso":"✈️ Apri arrivi aggiornati";
+}
+document.querySelectorAll(".flightTab").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".flightTab").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  showFlights(b.dataset.flight);
+});
+$("refresh").onclick=()=>{
+  const active=document.querySelector(".flightTab.active")?.dataset.flight||"arrivi";
+  window.open(active==="adesso"?"https://www.fiumicino.it/adesso":"https://www.fiumicino.it/arrivi","_blank");
+  showFlights(active);
+};
+showFlights("arrivi");
+
+setInterval(()=>{
+  if(ride)$("rideTimer").textContent=fmt((Date.now()-ride.start)/1000);
+  render();
+},1000);
+save();render();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+
+function showPage(page){
+  document.querySelectorAll("[data-page]").forEach(function(el){
+    var pages=(el.getAttribute("data-page")||"").split(/\\s+/);
+    if(pages.indexOf(page)>=0) el.classList.remove("page-hidden");
+    else el.classList.add("page-hidden");
+  });
+  document.querySelectorAll(".nav [data-nav]").forEach(function(b){
+    b.classList.toggle("active",b.getAttribute("data-nav")===page);
+  });
+  window.scrollTo(0,0);
+}
+showPage("home");
+</script></body></html>
