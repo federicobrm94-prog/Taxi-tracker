@@ -59,15 +59,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
   <div id="hourlyDetail" class="muted" style="margin-top:4px">Si aggiorna durante il turno · pause escluse</div>
 </section>
 
-<section class="card" data-page="statistiche">
-<div class="sectionTitle"><span>🚗 Chilometri turno</span><span id="kmDone" class="yellowText">0 km</span></div>
-<div class="row">
-  <div><label>Km iniziali</label><input id="kmStart" type="number" inputmode="numeric" min="0" step="1" placeholder="es. 125000"></div>
-  <div><label>Km finali</label><input id="kmEnd" type="number" inputmode="numeric" min="0" step="1" placeholder="A fine turno"></div>
-</div>
-<div class="muted" style="margin-top:8px">I km del turno vengono calcolati automaticamente come km finali − km iniziali.</div>
-</section>
-
 <section class="grid" data-page="home stats">
 <div class="stat"><div class="label">🚕 Corse</div><div id="rides" class="value">0</div></div>
 <div class="stat"><div class="label">💰 Incasso totale</div><div id="income" class="value">€0,00</div></div>
@@ -127,7 +118,6 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
 <div class="totalTurno">
   <div class="stat"><div class="label">💰 Incasso</div><div id="shiftIncome" class="value">€0,00</div></div>
   <div class="stat"><div class="label">🚕 Corse</div><div id="shiftRides" class="value">0</div></div>
-  <div class="stat"><div class="label">🚗 Km</div><div id="shiftKm" class="value">0</div></div>
 </div>
 <div class="notice" id="shiftStatsNotice">Premi “Nuovo turno” per iniziare un nuovo conteggio.</div>
 </section>
@@ -148,7 +138,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
   <div class="sectionTitle">⚙️ Altro</div>
   <div class="notice">
     <b>Taxi Tracker FCO</b><br>
-    Gestisci turno, corse, incassi, chilometri e statistiche dai menu qui sotto.
+    Gestisci turno, corse, incassi e statistiche dai menu qui sotto.
   </div>
 </section>
 </div>
@@ -174,6 +164,9 @@ if(!raw){
 let s=raw?JSON.parse(raw):old||{shift:null,shifts:[],rides:[]},ride=null,selectedPay="Contanti";
 if(!Array.isArray(s.rides))s.rides=[];
 if(!Array.isArray(s.shifts))s.shifts=[];
+// Rimuove i vecchi campi chilometrici senza alterare turni, corse o incassi.
+if(s.shift){delete s.shift.kmStart;delete s.shift.kmEnd;}
+for(const t of s.shifts){delete t.kmStart;delete t.kmEnd;}
 // Mantiene il turno corrente anche dopo la chiusura e riapertura dell'app.
 // Il turno viene archiviato nello storico solo quando l'utente preme "Fine turno".
 s.rides=s.rides.map(x=>({...x,payment:x.payment==="Uber"?"UBER":x.payment}));
@@ -201,7 +194,6 @@ function shiftWork(){
   return Math.max(0,sec);
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(s))}
-function kmValue(id){const n=parseFloat($(id).value);return Number.isFinite(n)?n:null}
 function localDateInput(value){
   const d=new Date(value);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -239,9 +231,6 @@ function render(){
   $("bigTime").textContent=fmt(w);
   $("shiftIncome").textContent=euro(inc);
   $("shiftRides").textContent=rs.length;
-  const km=s.shift && Number.isFinite(Number(s.shift.kmStart)) && Number.isFinite(Number(s.shift.kmEnd)) && Number(s.shift.kmEnd)>=Number(s.shift.kmStart)
-    ? (Number(s.shift.kmEnd)-Number(s.shift.kmStart)).toFixed(1) : "0";
-  $("shiftKm").textContent=km;
   $("shiftStatsNotice").textContent=s.shift
     ?"Totali del turno corrente. Alla fine turno vengono azzerati per il prossimo turno."
     :"Nessun turno attivo: premi “Nuovo turno” per ripartire da 0.";
@@ -255,16 +244,6 @@ function render(){
     ?"Iniziato alle "+new Date(s.shift.start).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})
     :(todayShifts().length?"Pronto per un nuovo turno":"Pronto per iniziare");
 
-  if(s.shift){
-    // KM fields are intentionally not rewritten here.
-    // This prevents Safari from clearing partially typed odometer values.
-    const ks=Number(s.shift.kmStart),ke=Number(s.shift.kmEnd);
-    $("kmDone").textContent=(Number.isFinite(ks)&&Number.isFinite(ke)&&ke>=ks)?((ke-ks).toFixed(1).replace(".",",")+" km"):"0 km";
-  }else{
-    $("kmStart").value="";
-    $("kmEnd").value="";
-    $("kmDone").textContent="0 km";
-  }
 
   let m={Contanti:0,POS:0,AppItTaxi:0,UBER:0,Freenow:0,Buoni:0};
   rs.forEach(x=>m[x.payment]=(m[x.payment]||0)+x.amount);
@@ -289,50 +268,19 @@ $("list").innerHTML=history.length
 
 $("shift").onclick=()=>{
   if(s.shift?.active){
-    const ke=kmValue("kmEnd");
-    if(s.shift.kmStart!==null&&s.shift.kmStart!==undefined&&ke===null){
-      alert("Inserisci i km finali prima di terminare il turno.");$("kmEnd").focus();return;
-    }
-    if(ke!==null&&s.shift.kmStart!==null&&s.shift.kmStart!==undefined&&ke<s.shift.kmStart){
-      alert("I km finali non possono essere inferiori ai km iniziali.");return;
-    }
     if(s.shift.paused){
       s.shift.pausedSec+=(Date.now()-s.shift.pauseAt)/1000;
       s.shift.paused=false;s.shift.pauseAt=null;
     }
-    s.shift.kmEnd=ke;
     s.shift.active=false;s.shift.end=Date.now();
     s.shifts.push({...s.shift});
     s.shift=null;
   }else{
-    const ks=kmValue("kmStart");
-    s.shift={id:Date.now(),active:true,start:Date.now(),end:null,paused:false,pauseAt:null,pausedSec:0,kmStart:ks,kmEnd:null};
-    $("kmStart").value=ks===null?"":String(ks);
-    $("kmEnd").value="";
+    s.shift={id:Date.now(),active:true,start:Date.now(),end:null,paused:false,pauseAt:null,pausedSec:0};
   }
   save();render();
 };
 
-$("kmStart").addEventListener("blur",()=>{
-  if(s.shift?.active){
-    const raw=$("kmStart").value.trim().replace(",",".");
-    if(raw!==""){
-      const v=Number(raw);
-      if(Number.isFinite(v)&&v>=0)s.shift.kmStart=v;
-    }
-    save();
-  }
-});
-$("kmEnd").addEventListener("blur",()=>{
-  if(s.shift?.active){
-    const raw=$("kmEnd").value.trim().replace(",",".");
-    if(raw!==""){
-      const v=Number(raw);
-      if(Number.isFinite(v)&&v>=0)s.shift.kmEnd=v;
-    }
-    save();
-  }
-});
 $("pause").onclick=()=>{
   if(!s.shift?.active)return;
   if(s.shift.paused){
