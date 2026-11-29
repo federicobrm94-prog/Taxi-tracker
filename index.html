@@ -59,7 +59,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
   <div id="hourlyDetail" class="muted" style="margin-top:4px">Si aggiorna durante il turno · pause escluse</div>
 </section>
 
-<section class="card" data-page="home">
+<section class="card" data-page="statistiche">
 <div class="sectionTitle"><span>🚗 Chilometri turno</span><span id="kmDone" class="yellowText">0 km</span></div>
 <div class="row">
   <div><label>Km iniziali</label><input id="kmStart" type="number" inputmode="numeric" min="0" step="1" placeholder="es. 125000"></div>
@@ -131,7 +131,18 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
 </div>
 <div class="notice" id="shiftStatsNotice">Premi “Nuovo turno” per iniziare un nuovo conteggio.</div>
 </section>
-<section class="card" data-page="statistiche"><div class="sectionTitle">💶 Incassi per metodo</div><div id="methods"></div></section>
+<section class="card" data-page="statistiche" id="dateSearchCard">
+  <div class="sectionTitle">🔎 Ricerca incassi per data</div>
+  <label for="receiptDate">Seleziona il giorno da riportare nei corrispettivi</label>
+  <div class="row" style="align-items:center">
+    <input id="receiptDate" type="date" aria-label="Data degli incassi">
+    <button id="searchReceiptDate" class="yellow" style="flex:0 0 auto">Cerca</button>
+  </div>
+  <div id="dateSearchResults" style="margin-top:14px">
+    <div class="notice">Seleziona una data per visualizzare gli incassi suddivisi per metodo di pagamento.</div>
+  </div>
+</section>
+<section class="card" data-page="statistiche"><div class="sectionTitle">💶 Incassi per metodo · turno corrente</div><div id="methods"></div></section>
 <section class="card" data-page="corse"><div class="sectionTitle">🧾 Corse di oggi</div><div id="list" class="muted">Nessuna corsa.</div></section>
 <section class="card altroCard page-hidden" data-page="altro" id="altroPage">
   <div class="sectionTitle">⚙️ Altro</div>
@@ -191,6 +202,26 @@ function shiftWork(){
 }
 function save(){localStorage.setItem(KEY,JSON.stringify(s))}
 function kmValue(id){const n=parseFloat($(id).value);return Number.isFinite(n)?n:null}
+function localDateInput(value){
+  const d=new Date(value);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function renderDateSearch(){
+  const input=$("receiptDate"), out=$("dateSearchResults");
+  if(!input || !out || !input.value)return;
+  const selected=input.value;
+  const rides=s.rides.filter(x=>localDateInput(x.end)===selected).sort((a,b)=>a.end-b.end);
+  const labels=["Contanti","POS","AppItTaxi","UBER","Freenow","Buoni"];
+  const totals=Object.fromEntries(labels.map(k=>[k,0]));
+  rides.forEach(x=>{const key=x.payment||"Altro";totals[key]=(totals[key]||0)+Number(x.amount||0)});
+  const total=rides.reduce((sum,x)=>sum+Number(x.amount||0),0);
+  const dateLabel=new Date(`${selected}T12:00:00`).toLocaleDateString("it-IT",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  const paymentRows=[...labels.map(k=>[k,totals[k]]),...Object.entries(totals).filter(([k])=>!labels.includes(k))];
+  const breakdown=paymentRows.map(([name,value])=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #222"><span>${name}</span><b>${euro(value)}</b></div>`).join("");
+  const details=rides.length?rides.map(x=>`<div class="trip"><div style="display:flex;justify-content:space-between;gap:10px"><b>${euro(Number(x.amount||0))}</b><b>${new Date(x.end).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</b></div><span class="muted">${x.payment||"Altro"} · durata ${fmt(x.duration||0)}</span></div>`).join(""):"<div class='notice' style='margin-top:10px'>Nessun incasso registrato in questa data.</div>";
+  out.innerHTML=`<div class="stat" style="margin-bottom:12px"><div class="label">TOTALE INCASSI · ${dateLabel}</div><div class="value" style="font-size:28px;color:var(--green)">${euro(total)}</div><div class="muted">${rides.length} ${rides.length===1?"corsa":"corse"}</div></div><div style="font-weight:800;margin:12px 0 4px">Suddivisione per pagamento</div>${breakdown}<div style="display:flex;justify-content:space-between;padding:12px 0;font-size:17px;font-weight:900;border-top:1px solid #555"><span>TOTALE</span><span>${euro(total)}</span></div><div style="font-weight:800;margin:16px 0 4px">Dettaglio incassi</div>${details}`;
+}
+
 function render(){
   if(s.shift && !s.shift.id) s.shift.id=Date.now();
   let rs=s.shift?s.rides.filter(x=>x.shiftId===s.shift.id):[];
@@ -336,6 +367,10 @@ $("saveRide").onclick=()=>{
   $("take").classList.remove("yellow");$("client").classList.remove("yellow");save();render();
 };
 $("cancel").onclick=()=>{ride=null;$("rideBox").classList.add("hidden");$("rideTimer").textContent="00:00"};
+$("receiptDate").value=localDateInput(Date.now());
+$("searchReceiptDate").onclick=renderDateSearch;
+$("receiptDate").addEventListener("change",renderDateSearch);
+
 function showFlights(kind){
   const live=kind==="adesso";
   $("flights").innerHTML=live
@@ -360,7 +395,7 @@ setInterval(()=>{
   if(ride)$("rideTimer").textContent=fmt((Date.now()-ride.start)/1000);
   render();
 },1000);
-save();render();
+save();render();renderDateSearch();
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 
 function showPage(page){
