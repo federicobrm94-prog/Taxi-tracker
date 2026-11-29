@@ -131,7 +131,7 @@ label{font-size:13px;color:var(--muted);display:block;margin-bottom:5px}
 </div>
 <div class="notice" id="shiftStatsNotice">Premi “Nuovo turno” per iniziare un nuovo conteggio.</div>
 </section>
-<section class="card" data-page="statistiche" id="dateSearchCard">
+<section class="card" data-page="statistiche" id="dateSearchCard" style="display:block">
   <div class="sectionTitle">🔎 Ricerca incassi per data</div>
   <label for="receiptDate">Seleziona il giorno da riportare nei corrispettivi</label>
   <div class="row" style="align-items:center">
@@ -401,8 +401,10 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 function showPage(page){
   document.querySelectorAll("[data-page]").forEach(function(el){
     var pages=(el.getAttribute("data-page")||"").split(/\s+/);
-    if(pages.indexOf(page)>=0) el.classList.remove("page-hidden");
+    var visible=pages.indexOf(page)>=0;
+    if(visible) el.classList.remove("page-hidden");
     else el.classList.add("page-hidden");
+    if(el.id==="dateSearchCard") el.style.display=visible?"block":"none";
   });
   document.querySelectorAll(".nav [data-nav]").forEach(function(b){
     b.classList.toggle("active",b.getAttribute("data-nav")===page);
