@@ -353,7 +353,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 
 function showPage(page){
   document.querySelectorAll("[data-page]").forEach(function(el){
-    var pages=(el.getAttribute("data-page")||"").split(/\\s+/);
+    var pages=(el.getAttribute("data-page")||"").split(/\s+/);
     if(pages.indexOf(page)>=0) el.classList.remove("page-hidden");
     else el.classList.add("page-hidden");
   });
